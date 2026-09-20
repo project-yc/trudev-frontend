@@ -76,9 +76,14 @@ const DEFAULT_NEXT_STEPS = [
     state: 'done',
   },
   {
-    title: 'Grading runs now',
-    body: 'Automatic scoring finishes in the background, usually within a few minutes.',
-    state: 'current',
+    // This used to read "Grading runs now ... usually within a few minutes" with
+    // an in-progress ring that never changed. A candidate waited on this page
+    // for 20 minutes for a score to appear and then reported it as "loading for
+    // so long" (2026-09-20). Candidates are never shown a score here, so the
+    // step says so and nothing on the page looks like it is still working.
+    title: 'We score it on our side',
+    body: 'You will not see a score or results on this page. They go to the hiring team.',
+    state: 'done',
   },
   {
     title: 'The hiring team reviews',
