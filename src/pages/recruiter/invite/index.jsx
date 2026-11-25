@@ -210,12 +210,29 @@ function SuccessState({ success, selectedName, onReset }) {
       <div className="mb-3 flex items-start gap-2">
         <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" />
         <div>
-          <h2 className="text-[16px] font-semibold text-emerald-900">Invites sent</h2>
+          <h2 className="text-[16px] font-semibold text-emerald-900">
+            {success.invited > 0 ? 'Invites sent' : 'No invites sent'}
+          </h2>
           <p className="text-[13px] text-emerald-800">
             {success.invited} candidate{success.invited === 1 ? '' : 's'} invited{selectedName ? ` for ${selectedName}` : ''}.
           </p>
         </div>
       </div>
+
+      {success.skipped?.length > 0 && (
+        <div className="mb-4 rounded-[8px] border border-amber-200 bg-amber-50 px-4 py-3">
+          <p className="text-[13px] font-medium text-amber-900">
+            {success.skipped.length} not invited
+          </p>
+          <ul className="mt-1 space-y-0.5 text-[13px] text-amber-800">
+            {success.skipped.map((s) => (
+              <li key={s.email}>
+                <span className="font-medium">{s.email}</span> — {s.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <button type="button" onClick={onReset} className="h-10 rounded-[8px] bg-emerald-700 px-4 text-[13px] font-medium text-white">
         Invite more candidates
@@ -339,7 +356,11 @@ export default function InviteScreen() {
     try {
       const res = await sendCandidateInvites(selectedId, candidatesToSend.map(r => ({ name: r.name, email: r.email.trim() })));
       const data = res.data || res;
-      setSuccess({ invited: data.invited ?? validCount, results: data.results || [] });
+      // The backend skips some candidates (already invited, disposable email)
+      // and lists them in `skipped`; count only the invites it actually made.
+      const skipped = Array.isArray(data.skipped) ? data.skipped : [];
+      const invited = Array.isArray(data.invites) ? data.invites.length : validCount - skipped.length;
+      setSuccess({ invited, skipped });
       setRows([]);
       clearCsv();
     } catch (err) {
