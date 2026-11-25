@@ -5,7 +5,7 @@
 // (shared) item clones it into My Library first, since the shared original is
 // not writable by a recruiter.
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, Loader, Lock, GitBranch, Package } from 'lucide-react';
+import { Plus, Trash2, Loader, Lock, Package } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '../ui/dialog.jsx';
@@ -305,25 +305,18 @@ function RankingFields({ form, set }) {
 
 function TechnicalTaskFields({ item }) {
   const td = item?.type_data || {};
-  const isGit = td.source_type === 'git';
   return (
     <div className="rounded-lg border border-border-subtle bg-surface-muted/40 p-4 space-y-2.5">
       <div className="flex items-center gap-2 text-[13px] font-semibold text-text-primary">
-        {isGit ? <GitBranch className="w-4 h-4 text-text-muted" /> : <Package className="w-4 h-4 text-text-muted" />}
+        <Package className="w-4 h-4 text-text-muted" />
         Task bundle
         <Badge className="bg-surface text-text-secondary border-border-subtle text-[11px] font-medium">
-          {isGit ? 'Git' : 'Uploaded zip'}
+          Uploaded zip
         </Badge>
       </div>
-      {isGit ? (
-        <p className="text-[12px] text-text-secondary break-all">
-          {td.git_repo_url}{td.git_branch ? ` · ${td.git_branch}` : ''}
-        </p>
-      ) : (
-        <p className="text-[12px] text-text-secondary break-all">
-          {td.starter_bundle_s3_key || td.task_zip_s3_key || 'No bundle attached.'}
-        </p>
-      )}
+      <p className="text-[12px] text-text-secondary break-all">
+        {td.starter_bundle_s3_key || td.task_zip_s3_key || 'No bundle attached.'}
+      </p>
       <p className="flex items-start gap-1.5 text-[12px] text-text-muted">
         <Lock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
         Starter files and hidden tests can&apos;t be changed here — only the details above.

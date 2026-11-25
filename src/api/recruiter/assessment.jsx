@@ -81,9 +81,6 @@ export const createTask = async (
   tags = [],
   files = [],
   additionalInfo = {},
-  sourceType = 'local',
-  gitRepoUrl = null,
-  gitBranch = null,
   taskZipS3Key = null,
   starterBundleS3Key = null,
   graderBundleS3Key = null,
@@ -96,11 +93,7 @@ export const createTask = async (
     formData.append('description', description);
     formData.append('tags', JSON.stringify(tags));
     formData.append('additional_info', JSON.stringify(additionalInfo || {}));
-    formData.append('source_type', sourceType);
-    if (sourceType === 'git') {
-      formData.append('git_repo_url', gitRepoUrl || '');
-      formData.append('git_branch', gitBranch || '');
-    }
+    formData.append('source_type', 'local');
 
     files.forEach((file) => {
       const relativeName = file.webkitRelativePath || file.name;
@@ -117,9 +110,7 @@ export const createTask = async (
     description,
     tags,
     additional_info: additionalInfo || {},
-    source_type: sourceType,
-    git_repo_url: sourceType === 'git' ? gitRepoUrl : null,
-    git_branch: sourceType === 'git' ? gitBranch : null,
+    source_type: 'local',
     ...(taskZipS3Key ? { task_zip_s3_key: taskZipS3Key } : {}),
     ...(starterBundleS3Key ? { starter_bundle_s3_key: starterBundleS3Key } : {}),
     ...(graderBundleS3Key ? { grader_bundle_s3_key: graderBundleS3Key } : {}),
@@ -133,16 +124,6 @@ export const getTaskById = async (taskId) => {
 
 export const updateTask = async (taskId, payload) => {
   return authAxios.patch(`/api/v1/tasks/${taskId}`, payload);
-};
-
-export const verifyGitSource = async ({ taskId = null, gitRepoUrl, gitBranch }) => {
-  const endpoint = taskId
-    ? `/api/admin/tasks/${taskId}/verify-git-source`
-    : '/api/v1/tasks/verify-git-source';
-  return authAxios.post(endpoint, {
-    git_repo_url: gitRepoUrl,
-    git_branch: gitBranch,
-  });
 };
 
 export const sendCandidateInvites = async (assessmentId, candidates) => {

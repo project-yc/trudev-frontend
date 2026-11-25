@@ -364,7 +364,6 @@ function CodingTaskDetailDialog({ task, onClose }) {
   const manifest = task.type_data?.task_manifest_json || {};
   const description = manifest.description || manifest.instructions || manifest.summary || '';
   const sourceType = task.type_data?.source_type;
-  const gitRepoUrl = task.type_data?.git_repo_url;
 
   // Authoring guidance the task ships (recommendation, not enforced): which AI
   // levels this task is designed for and a suggested time per level.
@@ -389,7 +388,7 @@ function CodingTaskDetailDialog({ task, onClose }) {
     ['Language', task.language || task.primary_language],
     ['Est. time', task.estimated_time_minutes ? `${task.estimated_time_minutes} min` : null],
     ['Recommended AI level', recommendedLevels.length ? recommendedLevels.map(levelLabel).join(', ') : null],
-    ['Source', sourceType === 'git' ? 'Git repository' : sourceType === 'local' ? 'Uploaded bundle' : null],
+    ['Source', sourceType ? 'Uploaded bundle' : null],
   ].filter(([, value]) => value);
   const tags = task.tags || [];
 
@@ -451,13 +450,6 @@ function CodingTaskDetailDialog({ task, onClose }) {
               {manifest.ai_level_rationale}
             </p>
           </div>
-        )}
-
-        {gitRepoUrl && (
-          <p className="mt-[12px] break-all text-[13px] text-text-secondary">
-            <span className="font-semibold text-text-primary">Repository: </span>
-            {gitRepoUrl}
-          </p>
         )}
 
         {tags.length > 0 && (

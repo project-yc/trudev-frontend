@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
   Layers, Plus, Search, RefreshCw, Loader, AlertCircle,
   CheckCircle, ChevronDown, ChevronRight, Clock, Tag,
-  Pencil, Trash2, X, GitBranch, MessageSquare, Zap, ZapOff, Sparkles, LayoutTemplate,
+  Pencil, Trash2, X, MessageSquare, Zap, ZapOff, Sparkles, LayoutTemplate,
 } from 'lucide-react';
 import {
   getAllAssessments,
@@ -11,12 +11,9 @@ import {
   createTask,
   getTaskById,
   updateTask,
-  verifyGitSource,
 } from '../../api/recruiter/assessment';
 import { createPresetFromAssessment } from '../../api/admin/presets';
 import { AI_LEVEL_OPTIONS } from '../../constants/aiLevels';
-
-const GITHUB_REPO_RE = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/;
 
 // ── small helpers ─────────────────────────────────────────────────────────────
 function Field({ label, children }) {
@@ -125,45 +122,16 @@ function TaskModal({ mode, assessments, initialData, onClose, onSaved }) {
   const [form, setForm] = useState(() => isEdit
     ? { ...initialData, tags: (initialData.tags || []).join(', ') }
     : { assessment_id: '', title: '', incident_brief: '', reproduction: '', difficulty: 'mid',
-        estimated_time_minutes: '', tags: '', source_type: 'local', git_repo_url: '', git_branch: '' }
+        estimated_time_minutes: '', tags: '' }
   );
   const [services, setServices]   = useState(isEdit ? (initialData.additional_info?.environment_services || [{ id: 1, name: '', status: 'healthy' }]) : [{ id: 1, name: '', status: 'healthy' }]);
-  const [verification, setVerify] = useState({ verified: isEdit && form.source_type !== 'git', message: '', error: '' });
   const [loading, setLoading]     = useState(false);
-  const [vLoading, setVLoading]   = useState(false);
   const [error, setError]         = useState('');
 
-  const set = (key, val) => {
-    setForm(f => {
-      const n = { ...f, [key]: val };
-      if (key === 'source_type' && val === 'local') { n.git_repo_url = ''; n.git_branch = ''; }
-      return n;
-    });
-    if (['git_repo_url','git_branch','source_type'].includes(key))
-      setVerify({ verified: false, message: '', error: '' });
-  };
-
-  const verifyGit = async () => {
-    if (!form.git_repo_url?.trim() || !GITHUB_REPO_RE.test(form.git_repo_url)) {
-      setVerify({ verified: false, message: '', error: 'Valid GitHub URL required.' }); return;
-    }
-    if (!form.git_branch?.trim()) {
-      setVerify({ verified: false, message: '', error: 'Branch name required.' }); return;
-    }
-    setVLoading(true); setVerify({ verified: false, message: '', error: '' });
-    try {
-      const r = await verifyGitSource({ taskId: isEdit ? form.id : null, gitRepoUrl: form.git_repo_url.trim(), gitBranch: form.git_branch.trim() });
-      if (r.reachable && r.branch_exists) setVerify({ verified: true, message: 'Branch verified', error: '' });
-      else setVerify({ verified: false, message: '', error: r.error || 'Branch not found.' });
-    } catch (err) { setVerify({ verified: false, message: '', error: err.message }); }
-    finally { setVLoading(false); }
-  };
+  const set = (key, val) => setForm(f => ({ ...f, [key]: val }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.source_type === 'git' && !verification.verified) {
-      setError('Verify branch before saving.'); return;
-    }
     setLoading(true); setError('');
     try {
       const tags = form.tags.split(',').map(t => t.trim()).filter(Boolean);
@@ -178,17 +146,11 @@ function TaskModal({ mode, assessments, initialData, onClose, onSaved }) {
         const res = await updateTask(form.id, {
           title: form.title,
           description: form.incident_brief,
-          source_type: form.source_type,
-          git_repo_url: form.source_type === 'git' ? form.git_repo_url.trim() : null,
-          git_branch:   form.source_type === 'git' ? form.git_branch.trim()   : null,
         });
         saved = res.data || res;
       } else {
         const res = await createTask(
           form.assessment_id, form.title, form.incident_brief, tags, [], additionalInfo,
-          form.source_type,
-          form.source_type === 'git' ? form.git_repo_url.trim() : null,
-          form.source_type === 'git' ? form.git_branch.trim()   : null,
         );
         saved = res.data || res;
       }
@@ -221,38 +183,6 @@ function TaskModal({ mode, assessments, initialData, onClose, onSaved }) {
               <Field label="Incident Brief">
                 <textarea value={form.incident_brief} onChange={e => set('incident_brief', e.target.value)} rows={4} placeholder="Describe the incident shown to candidates…" className={textareaCls} />
               </Field>
-              <Field label="Codebase Source">
-                <div className="grid grid-cols-2 gap-2">
-                  {['local','git'].map(v => (
-                    <button key={v} type="button" onClick={() => set('source_type', v)}
-                      className={`px-3 py-2.5 rounded-xl border text-[12px] font-semibold transition-all duration-150 ${form.source_type === v ? 'border-brand bg-brand-tint text-brand' : 'border-border-default bg-page text-text-secondary hover:border-border-strong'}`}
-                    >{v === 'local' ? 'Local Upload' : 'Git Repository'}</button>
-                  ))}
-                </div>
-              </Field>
-              {form.source_type === 'git' && (
-                <>
-                  <Field label="Repository URL">
-                    <input value={form.git_repo_url} onChange={e => set('git_repo_url', e.target.value)} placeholder="https://github.com/org/repo" className={inputCls} />
-                    {form.git_repo_url && !GITHUB_REPO_RE.test(form.git_repo_url) && (
-                      <p className="mt-1 text-[11px] text-error">Must match https://github.com/[owner]/[repo]</p>
-                    )}
-                  </Field>
-                  <Field label="Branch">
-                    <div className="flex gap-2">
-                      <input value={form.git_branch} onChange={e => set('git_branch', e.target.value)} placeholder="main" className={inputCls} />
-                      <button type="button" onClick={verifyGit} disabled={vLoading}
-                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2.5 text-[12px] font-semibold rounded-lg border transition-all disabled:opacity-60 ${verification.verified ? 'border-success-border bg-success-bg text-success' : 'border-border-strong bg-page text-text-secondary hover:text-text-primary'}`}
-                      >
-                        {vLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <GitBranch className="w-3.5 h-3.5" />}
-                        {verification.verified ? 'Verified' : 'Verify'}
-                      </button>
-                    </div>
-                    {verification.error && <p className="mt-1 text-[11px] text-error">{verification.error}</p>}
-                    {verification.message && !verification.error && <p className="mt-1 text-[11px] text-success">{verification.message}</p>}
-                  </Field>
-                </>
-              )}
               {!isEdit && (
                 <>
                   <Field label="Tags (comma-separated)">
@@ -458,13 +388,7 @@ function AssessmentRow({ assessment, onAddTask, onEditTask, onPromote }) {
                     <p className="text-[11px] text-text-muted truncate mt-0.5">{task.description}</p>
                   </div>
                   <div className="pr-4">
-                    {task.source_type === 'git' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
-                        <GitBranch className="w-3 h-3" />Git
-                      </span>
-                    ) : (
-                      <span className="inline-flex text-[10px] font-semibold px-2 py-1 rounded-lg bg-surface-muted border border-border-default text-text-muted">Local</span>
-                    )}
+                    <span className="inline-flex text-[10px] font-semibold px-2 py-1 rounded-lg bg-surface-muted border border-border-default text-text-muted">Local</span>
                   </div>
                   <button
                     type="button"

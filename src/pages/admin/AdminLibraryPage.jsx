@@ -4,7 +4,7 @@ import {
   Library, Plus, Search, Loader, AlertCircle, CheckCircle,
   ChevronDown, Tag, Code2, Globe, Server, Shield, Smartphone,
   Database, LayoutPanelLeft, BookOpen, Pencil, Trash2, Eye, EyeOff,
-  X, RefreshCw, GitBranch, Upload, FileArchive,
+  X, RefreshCw, Upload, FileArchive,
 } from 'lucide-react';
 import {
   adminGetLibraryTasks,
@@ -37,7 +37,6 @@ const FILTER_SECTIONS = [
   { key: 'is_published', label: 'Status',       options: [{ value: 'true', label: 'Published' }, { value: 'false', label: 'Draft' }] },
 ];
 
-const GITHUB_REPO_RE = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/;
 const inputCls = 'w-full px-3 py-2.5 bg-page border border-border-default rounded-lg text-[13px] text-text-primary placeholder:text-text-muted focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/20 transition-all duration-150';
 const textareaCls = inputCls + ' resize-none';
 
@@ -108,7 +107,6 @@ function TaskCard({ task, onEdit, onDelete, onTogglePublish }) {
               {task.seniority && <span className="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-muted text-text-secondary border border-border-default">{task.seniority[0].toUpperCase()+task.seniority.slice(1)}</span>}
               {task.domain && <span className="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-muted text-text-secondary border border-border-default">{DOMAIN_META[task.domain]?.label ?? task.domain}</span>}
               {task.language && <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-brand-tint text-brand border border-brand-border/40"><Code2 className="w-2.5 h-2.5" />{task.language}</span>}
-              {task.source_type === 'git' && <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200"><GitBranch className="w-2.5 h-2.5" />Git</span>}
               {(task.tags ?? []).slice(0,3).map((t,i) => (
                 <span key={i} className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-surface text-text-muted border border-border-default">
                   <Tag className="w-2.5 h-2.5" />{t}
@@ -160,12 +158,6 @@ function TaskCard({ task, onEdit, onDelete, onTogglePublish }) {
               ))}
             </div>
           )}
-          {task.source_type === 'git' && (
-            <div className="mt-3 flex flex-wrap gap-3 text-[12px] text-text-secondary">
-              {task.git_repo_url && <span className="flex items-center gap-1"><GitBranch className="w-3 h-3" />{task.git_repo_url}</span>}
-              {task.git_branch && <span className="text-text-muted">branch: <span className="font-semibold text-text-secondary">{task.git_branch}</span></span>}
-            </div>
-          )}
         </div>
       )}
     </div>
@@ -175,19 +167,14 @@ function TaskCard({ task, onEdit, onDelete, onTogglePublish }) {
 // ── Task form modal ───────────────────────────────────────────────────────────
 function TaskFormModal({ task, onClose, onSaved }) {
   const isEdit = Boolean(task?.id);
-  const blank = { title: '', description: '', tags: '', difficulty: 'medium', seniority: 'mid', language: '', domain: '', is_published: false, source_type: 'local', git_repo_url: '', git_branch: '' };
+  const blank = { title: '', description: '', tags: '', difficulty: 'medium', seniority: 'mid', language: '', domain: '', is_published: false };
   const [form, setForm] = useState(isEdit ? { ...task, tags: (task.tags||[]).join(', ') } : blank);
   const [loading, setLoading]   = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError]       = useState('');
   const [uploadedFile, setUploadedFile] = useState(null);  // { name, s3keys }
 
-  const set = (k, v) => setForm(f => {
-    const n = { ...f, [k]: v };
-    if (k === 'source_type' && v === 'local') { n.git_repo_url = ''; n.git_branch = ''; }
-    if (k === 'source_type') setUploadedFile(null);
-    return n;
-  });
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -213,7 +200,7 @@ function TaskFormModal({ task, onClose, onSaved }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.source_type === 'local' && !isEdit && !uploadedFile) {
+    if (!isEdit && !uploadedFile) {
       setError('Please upload a .zip file for this task.');
       return;
     }
@@ -228,9 +215,7 @@ function TaskFormModal({ task, onClose, onSaved }) {
         language: form.language,
         domain: form.domain,
         is_published: form.is_published,
-        source_type: form.source_type,
-        git_repo_url: form.source_type === 'git' ? form.git_repo_url.trim() || null : null,
-        git_branch:   form.source_type === 'git' ? form.git_branch.trim()   || null : null,
+        source_type: 'local',
         ...(uploadedFile ? {
           starter_bundle_s3_key: uploadedFile.starter_bundle_s3_key,
           grader_bundle_s3_key:  uploadedFile.grader_bundle_s3_key,
@@ -311,19 +296,8 @@ function TaskFormModal({ task, onClose, onSaved }) {
                 <input value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="rest-api, debugging, postgres" className={inputCls} />
               </div>
 
-              {/* Source type */}
-              <div>
-                <label className="block text-[12px] font-semibold text-text-secondary mb-1.5">Codebase Source</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {['local','git'].map(v => (
-                    <button key={v} type="button" onClick={() => set('source_type', v)}
-                      className={`px-3 py-2.5 rounded-xl border text-[12px] font-semibold transition-all ${form.source_type === v ? 'border-brand bg-brand-tint text-brand' : 'border-border-default bg-page text-text-secondary hover:border-border-strong'}`}
-                    >{v === 'local' ? 'Local / Upload' : 'Git Repository'}</button>
-                  ))}
-                </div>
-              </div>
-              {form.source_type === 'local' && (
-                <div className="space-y-2">
+              {/* Upload */}
+              <div className="space-y-2">
                   <label
                     htmlFor="task-zip-upload"
                     className={`flex flex-col items-center justify-center gap-2 px-4 py-5 rounded-xl border-2 border-dashed cursor-pointer transition-all ${
@@ -345,22 +319,6 @@ function TaskFormModal({ task, onClose, onSaved }) {
                     <p className="text-[11px] text-text-muted">Leave empty to keep the existing file.</p>
                   )}
                 </div>
-              )}
-              {form.source_type === 'git' && (
-                <div className="space-y-3 p-3 bg-page rounded-xl border border-border-default">
-                  <div>
-                    <label className="block text-[12px] font-semibold text-text-secondary mb-1.5">Repository URL</label>
-                    <input value={form.git_repo_url} onChange={e => set('git_repo_url', e.target.value)} placeholder="https://github.com/org/repo" className={inputCls} />
-                    {form.git_repo_url && !GITHUB_REPO_RE.test(form.git_repo_url) && (
-                      <p className="mt-1 text-[11px] text-error">Must match https://github.com/[owner]/[repo]</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-[12px] font-semibold text-text-secondary mb-1.5">Branch</label>
-                    <input value={form.git_branch} onChange={e => set('git_branch', e.target.value)} placeholder="main" className={inputCls} />
-                  </div>
-                </div>
-              )}
 
               {/* Publish toggle */}
               <div className="flex items-center justify-between px-3 py-3 bg-page border border-border-default rounded-xl">

@@ -14,7 +14,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { EditorView } from '@codemirror/view';
 import {
   ChevronRight, ChevronDown, Files, BookText, X, Loader, AlertCircle,
-  Lock, GitBranch, ExternalLink, File,
+  Lock, File,
 } from 'lucide-react';
 
 import { getTaskFiles } from '../../api/recruiter/taskLibrary.js';
@@ -139,7 +139,6 @@ export default function TaskCodeViewPage() {
     );
   }
 
-  const isGit = payload?.source?.type === 'git';
   const repoName = item?.title || 'task';
   const pathSegments = activePath ? activePath.split('/') : [];
   const lineCount = activeFile?.content ? activeFile.content.split('\n').length : 0;
@@ -254,28 +253,7 @@ export default function TaskCodeViewPage() {
 
         {/* Editor group */}
         <main className="flex-1 min-w-0 flex flex-col" style={{ background: VSC.editorBg }}>
-          {isGit ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 px-6">
-              <GitBranch className="w-10 h-10" style={{ color: VSC.fgFaint }} />
-              <p className="text-[14px] font-semibold" style={{ color: VSC.fgBright }}>
-                This task lives in a Git repository
-              </p>
-              <p className="text-[13px]" style={{ color: VSC.fgMuted }}>
-                {payload.source.git_repo_url}
-                {payload.source.git_branch ? ` · ${payload.source.git_branch}` : ''}
-              </p>
-              <a
-                href={payload.source.git_repo_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center text-[13px] px-3 py-1.5 rounded transition-colors duration-100 hover:brightness-110"
-                style={{ background: VSC.accent, color: '#FFFFFF' }}
-              >
-                Open repository <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
-              </a>
-            </div>
-          ) : (
-            <>
+          <>
               {/* Tab strip */}
               <div
                 className="flex-shrink-0 flex items-stretch overflow-x-auto"
@@ -374,8 +352,7 @@ export default function TaskCodeViewPage() {
                   </div>
                 )}
               </div>
-            </>
-          )}
+          </>
         </main>
 
         {/* Task brief — collapsible secondary side bar */}
