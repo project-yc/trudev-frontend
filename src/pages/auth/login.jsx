@@ -7,6 +7,7 @@ import { Label } from '../../components/ui/label';
 import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
 import loginBg from '../../assets/images/login_bg.svg';
 import truDevLogo from '../../assets/icons/trudev_logo.svg';
+import { hasPendingConnect, pendingConnectPath } from '../../lib/pendingConnect';
 
 // ─── API helpers ─────────────────────────────────────────────────────────────
 async function doLogin(email, password) {
@@ -79,6 +80,8 @@ export default function LoginPage() {
   const [loading,    setLoading]    = useState(false);
   const [error,      setError]      = useState('');
   const [success,    setSuccess]    = useState('');
+  // Arrived from /connect/authorize: an AI assistant is waiting on this sign-in.
+  const [connecting] = useState(hasPendingConnect);
 
   // Shared by the password and Google paths. Keeps the original brief success
   // banner before redirecting — only the mechanism changed, from a full page
@@ -89,7 +92,8 @@ export default function LoginPage() {
     setError('');
     setSuccess('Login successful! Redirecting…');
     setTimeout(() => {
-      navigate(resolveRedirect(data.role, data.org), { replace: true });
+      // An AI-assistant connection was waiting on this sign-in: finish it.
+      navigate(pendingConnectPath() || resolveRedirect(data.role, data.org), { replace: true });
     }, REDIRECT_DELAY_MS);
   };
 
@@ -143,6 +147,11 @@ export default function LoginPage() {
           </div>
 
             {/* Status banners */}
+            {connecting && !success && (
+              <div className="w-full mb-4 rounded-lg border border-[#e4e4e7] bg-[#fafafa] px-3 py-2 text-[13px] leading-relaxed text-[#3d3d3d]">
+                Sign in to finish connecting your AI assistant to TruDev.
+              </div>
+            )}
             {error && (
               <div className="w-full mb-4 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-[13px] leading-relaxed text-error">
                 {error}

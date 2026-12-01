@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { TooltipProvider } from '../../../components/ui/tooltip';
-import { AskAnythingBar } from '../../../components/recruiter/AskAnythingBar.jsx';
+import { CopilotBar } from '../../../components/recruiter/CopilotBar';
 import { useAssessmentOptions } from './hooks/useAssessmentOptions';
 import { useReportsTable } from './hooks/useReportsTable';
 import { ReportsHeader } from './components/ReportsHeader';
@@ -64,7 +64,7 @@ export default function ReportsPage() {
       <div className="flex min-h-full flex-col bg-page">
         {/* Persistent global bar — same placement as dashboard, pipeline,
             task library and the assessment builder. */}
-        <AskAnythingBar />
+        <CopilotBar />
 
         <div className="min-h-0 flex-1 p-3 pt-0">
           <section className="min-h-[calc(100vh-76px)] rounded-[10px] border border-border-subtle bg-surface px-[39px] pb-[24px] pt-[42px]">

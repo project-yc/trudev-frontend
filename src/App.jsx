@@ -37,6 +37,10 @@ import TemplatesPage from './pages/recruiter/templates'
 // Code-split: pulls CodeMirror + the markdown renderer out of the main bundle.
 // This route always opens in its own tab, so the extra fetch costs nothing elsewhere.
 const TaskCodeViewPage = lazy(() => import('./pages/recruiter/TaskCodeViewPage'))
+// Code-split: the copilot pulls in react-markdown, motion and canvas-confetti.
+const CopilotPage = lazy(() => import('./pages/recruiter/copilot'))
+// AI assistants (claude.ai, ChatGPT…) connecting over MCP OAuth land here.
+const ConnectAuthorizePage = lazy(() => import('./pages/connect/ConnectAuthorizePage'))
 // Public product page for the AI Adaptive Interview. Code-split: it is
 // marketing-weight and never loads for someone who stays inside the app.
 const AdaptiveInterviewLanding = lazy(() => import('./pages/public/adaptive-interview'))
@@ -140,6 +144,16 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        {/* Not ProtectedRoute: it sends signed-out users to /login itself, after
+            parking the request so login can bring them back. */}
+        <Route
+          path="/connect/authorize"
+          element={
+            <Suspense fallback={<div className="min-h-screen bg-white" />}>
+              <ConnectAuthorizePage />
+            </Suspense>
+          }
+        />
         <Route 
           path="/admin" 
           element={
@@ -256,6 +270,21 @@ function App() {
             </ProtectedRoute>
           } 
         />
+        {['/recruiter/copilot', '/recruiter/copilot/:conversationId'].map(path => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute requiredRole="RECRUITER">
+                <RecruiterLayout>
+                  <Suspense fallback={null}>
+                    <CopilotPage />
+                  </Suspense>
+                </RecruiterLayout>
+              </ProtectedRoute>
+            }
+          />
+        ))}
         <Route
           path="/recruiter/dashboard"
           element={
