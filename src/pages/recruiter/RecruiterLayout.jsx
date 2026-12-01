@@ -6,7 +6,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   ChevronRight, FileText, GitBranch, LayoutDashboard,
   Library, ListChecks, Menu, PanelLeftClose, PanelLeftOpen, Plus,
-  LogOut, Search, Settings, Star, User, UserPlus, X,
+  LogOut, Settings, Sparkles, Star, User, UserPlus, X,
 } from 'lucide-react';
 import { RecruiterThemeProvider } from '../../theme/RecruiterThemeProvider.jsx';
 import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
@@ -15,13 +15,15 @@ import { Button } from '../../components/ui/button';
 import { useAuth } from '../../auth/authContext';
 import { ROLE_LABELS } from '../../constants/roles';
 import { resendVerificationEmail } from '../../lib/emailVerification';
+import { CopilotLauncher } from '../../components/recruiter/CopilotLauncher';
+
 
 const NAV_GROUPS = [
   {
     label: 'Overview',
     items: [
-      { icon: Search, label: 'Search', type: 'button' },
       { to: '/recruiter/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+      { to: '/recruiter/copilot', icon: Sparkles, label: 'Copilot', badge: 'AI' },
     ],
   },
   {
@@ -134,20 +136,6 @@ function LayoutShell({ children }) {
                       : 'gap-[13px] px-[10px]'
                   }`;
 
-                  if (item.type === 'button') {
-                    return (
-                      <button
-                        key={`${group.label}-${item.label}`}
-                        type="button"
-                        className={`${baseClass} text-[var(--color-sidebar-text)] hover:bg-white/15`}
-                        title={collapsed ? item.label : undefined}
-                      >
-                        <IconComponent className="w-[17px] h-[17px] flex-shrink-0 text-current" strokeWidth={1.8} />
-                        {!collapsed && <span>{item.label}</span>}
-                      </button>
-                    );
-                  }
-
                   return (
                     <NavLink
                       key={item.to}
@@ -163,6 +151,11 @@ function LayoutShell({ children }) {
                     >
                       <IconComponent className="w-[17px] h-[17px] flex-shrink-0 text-current" strokeWidth={1.8} />
                       {!collapsed && <span>{item.label}</span>}
+                      {!collapsed && item.badge && (
+                        <span className="ml-auto rounded-[5px] bg-white/25 px-[5px] py-[1px] text-[10px] font-bold tracking-[0.04em]">
+                          {item.badge}
+                        </span>
+                      )}
                     </NavLink>
                   );
                 })}
@@ -294,6 +287,7 @@ function LayoutShell({ children }) {
       </div>
 
       <Toaster />
+      <CopilotLauncher />
     </div>
   );
 }

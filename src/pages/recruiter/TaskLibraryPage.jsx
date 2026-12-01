@@ -20,7 +20,7 @@ import { Badge } from '../../components/ui/badge.jsx';
 import {
   Collapsible, CollapsibleContent,
 } from '../../components/ui/collapsible.jsx';
-import { AskAnythingBar } from '../../components/recruiter/AskAnythingBar.jsx';
+import { CopilotBar } from '../../components/recruiter/CopilotBar';
 import CreateTaskOverlay from '../../components/recruiter/CreateTaskOverlay.jsx';
 import EditTaskDialog from '../../components/recruiter/EditTaskDialog.jsx';
 import { buildLibraryTypeData } from '../../lib/libraryTypeData.js';
@@ -545,7 +545,7 @@ export default function TaskLibraryPage() {
 
   return (
     <div className="flex flex-col h-full min-h-0 bg-page">
-      <AskAnythingBar />
+      <CopilotBar />
 
       <div className="flex-1 min-h-0 overflow-y-auto px-3">
         <div className="bg-surface rounded-lg border border-border-subtle min-h-[calc(100vh-70px)] flex flex-col">

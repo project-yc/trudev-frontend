@@ -100,6 +100,7 @@ npm install
 npm run dev           # Dev server (Vite, default port 5173)
 npm run build         # Production build
 npm run lint          # ESLint
+npm test              # Vitest + Testing Library (jsdom); setup in src/test/setup.js
 
 # Proxy: /api → VITE_PROXY_TARGET (default http://3.81.72.164)
 # Deployment: Vercel with vercel.json rewrites

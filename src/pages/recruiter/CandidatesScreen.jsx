@@ -9,7 +9,7 @@ import { TooltipProvider } from '../../components/ui/tooltip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Input } from '../../components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
-import { AskAnythingBar } from '../../components/recruiter/AskAnythingBar.jsx';
+import { CopilotBar } from '../../components/recruiter/CopilotBar';
 import { MetricCard } from './reports/components/MetricCard';
 import { getAllAssessments, getCandidatesWithReports } from '../../api/recruiter/assessment.jsx';
 import { normalizeList, extractCandidates, orderByRankEligibility } from './reports/utils/reportRows';
@@ -199,7 +199,7 @@ export default function CandidatesScreen() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex min-h-full flex-col bg-page">
-        <AskAnythingBar />
+        <CopilotBar />
 
         <div className="min-h-0 flex-1 p-3 pt-0">
           <section className="min-h-[calc(100vh-76px)] rounded-[10px] border border-border-subtle bg-surface px-[39px] pb-[24px] pt-[42px]">

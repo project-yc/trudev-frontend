@@ -162,10 +162,10 @@
    Accent (#4988C4) / Surface (#BDE8F5)
    ═══════════════════════════════════════════════════════ */
 
-/* ── Ask-anything bar ──────────────────────────────────────
+/* ── Copilot top bar ──────────────────────────────────────
    .ask-shell is the 1px padding wrapper whose background *is* the bar's
-   border. It holds perfectly still at rest — the sweep exists only while an
-   answer is actually streaming, so the bar never animates for its own sake.
+   border. It holds still; focus is the only state it shows. The bar is the
+   way into Copilot (see CopilotBar.jsx).
    ─────────────────────────────────────────────────────── */
 .ask-shell {
   background: var(--color-border);
@@ -177,19 +177,7 @@
   box-shadow: 0 0 0 3px var(--color-ember-wash);
 }
 
-.ask-shell[data-streaming='true'] {
-  background: linear-gradient(
-    90deg,
-    var(--color-border)      0%,
-    var(--color-brand)      35%,
-    var(--color-ember-soft) 50%,
-    var(--color-brand)      65%,
-    var(--color-border)    100%
-  );
-  background-size: 250% 100%;
-  animation: askShellSweep 1.6s linear infinite;
-}
-
+/* Shared border sweep: the copilot composer while it streams. */
 @keyframes askShellSweep {
   from { background-position: 150% 50%; }
   to   { background-position: -50% 50%; }
@@ -203,6 +191,91 @@
 @keyframes askMicPulse {
   0%, 100% { box-shadow: 0 0 0 0 var(--color-ember-edge); }
   50%      { box-shadow: 0 0 0 4px transparent; }
+}
+
+/* ── Recruiter copilot ─────────────────────────────────────
+   The light cousin of `.interview-ambient`: the same eased, many-stop ember
+   gradients (so the falloff reads as light, not a banded blob), anchored to
+   the top of the chat surface instead of the bottom of a dark page. Built on
+   --color-brand so an org with its own brand colour gets its own glow.
+   ─────────────────────────────────────────────────────── */
+.copilot-ambient {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 460px;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 100% at 12% -18%,
+      color-mix(in srgb, var(--color-brand) 24%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand) 21%, transparent) 14%,
+      color-mix(in srgb, var(--color-brand) 14.5%, transparent) 30%,
+      color-mix(in srgb, var(--color-brand) 8%, transparent) 46%,
+      color-mix(in srgb, var(--color-brand) 3.4%, transparent) 62%,
+      color-mix(in srgb, var(--color-brand) 1%, transparent) 80%,
+      transparent 100%),
+    radial-gradient(48% 80% at 96% -10%,
+      color-mix(in srgb, var(--color-brand) 16%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand) 12%, transparent) 20%,
+      color-mix(in srgb, var(--color-brand) 6.4%, transparent) 42%,
+      color-mix(in srgb, var(--color-brand) 2.6%, transparent) 66%,
+      transparent 100%),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--color-brand) 5.5%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand) 3.6%, transparent) 22%,
+      color-mix(in srgb, var(--color-brand) 2.2%, transparent) 46%,
+      color-mix(in srgb, var(--color-brand) 0.6%, transparent) 72%,
+      transparent 100%);
+}
+
+.copilot-ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+
+/* The composer: frosted white over the glow, a hairline that warms on focus,
+   and the ask-bar sweep only while a turn is actually streaming. */
+.copilot-composer {
+  background: color-mix(in srgb, var(--color-text-primary, #1e293b) 9%, transparent);
+  transition: background-color 160ms ease-out, box-shadow 160ms ease-out;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.22);
+}
+
+.copilot-composer:focus-within {
+  background: color-mix(in srgb, var(--color-brand) 55%, white);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--color-brand) 12%, transparent),
+    0 12px 32px -18px rgba(15, 23, 42, 0.22);
+}
+
+.copilot-composer[data-streaming='true'] {
+  background: linear-gradient(90deg,
+    #e5e7eb 0%, var(--color-brand) 35%,
+    color-mix(in srgb, var(--color-brand) 30%, white) 50%,
+    var(--color-brand) 65%, #e5e7eb 100%);
+  background-size: 250% 100%;
+  animation: askShellSweep 1.6s linear infinite;
+}
+
+/* The message list scrolls under the pinned composer; fade it out instead of
+   cutting it off at a hard edge. */
+.copilot-scroll-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+@keyframes copilotShimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-composer[data-streaming='true'] { animation: none; background: var(--color-brand); }
 }
 
 @layer base {
@@ -875,4 +948,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   [class*='animate-ob-'] { animation-duration: 1ms !important; }
+}
+
+/* A running tool step: the label itself shimmers instead of a pill. */
+.copilot-shimmer-text {
+  background: linear-gradient(90deg,
+    var(--color-text-secondary) 0%, var(--color-text-secondary) 40%,
+    var(--color-brand) 50%,
+    var(--color-text-secondary) 60%, var(--color-text-secondary) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: askShellSweep 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-shimmer-text { animation: none; color: var(--color-text-secondary); }
 }

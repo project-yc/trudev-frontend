@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { TooltipProvider } from '../../../components/ui/tooltip';
-import { AskAnythingBar } from '../../../components/recruiter/AskAnythingBar.jsx';
+import { CopilotBar } from '../../../components/recruiter/CopilotBar';
 import { createAssessment } from '../../../api/recruiter/assessment.jsx';
 import { closeAssessment } from '../../../api/recruiter/assessments';
 import { useAssessmentsTable } from './hooks/useAssessmentsTable';
@@ -111,7 +111,7 @@ export default function AssessmentsListPage() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex min-h-full flex-col bg-page">
-        <AskAnythingBar />
+        <CopilotBar />
 
         <div className="min-h-0 flex-1 p-3 pt-0">
           <section className="min-h-[calc(100vh-76px)] rounded-[10px] border border-border-subtle bg-surface px-[28px] pb-[24px] pt-[28px]">

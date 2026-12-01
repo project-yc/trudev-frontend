@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { getRecruiterReportDetail } from '../../api/recruiter/assessment.jsx';
 import { getReportByInstance, reviewStatusLabel } from '../../api/recruiter/reports';
 import { updatePipelineCandidate } from '../../api/recruiter/pipeline.jsx';
-import { AskAnythingBar } from '../../components/recruiter/AskAnythingBar.jsx';
+import { CopilotBar } from '../../components/recruiter/CopilotBar';
 import { Badge } from '../../components/ui/badge';
 import { formatAiLevel } from '../../constants/aiLevels';
 import { SectionPanel } from './report-detail/components/SectionPanel';
@@ -394,7 +394,7 @@ export default function ReportDetailScreen() {
 
   return (
     <div className="flex min-h-full flex-col bg-page">
-      <AskAnythingBar />
+      <CopilotBar />
 
       <div className="min-h-0 flex-1 p-3 pt-0">
         <section className="relative min-h-[calc(100vh-76px)] rounded-[10px] border border-border-subtle bg-surface px-[38px] pb-[100px] pt-[35px]">

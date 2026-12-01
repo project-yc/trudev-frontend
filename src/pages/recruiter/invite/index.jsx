@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Upload, Trash2 } from 'lucide-react';
 import { getAllAssessments, sendCandidateInvites } from '../../../api/recruiter/assessment.jsx';
 import { normalizeList } from '../reports/utils/reportRows.js';
-import { AskAnythingBar } from '../../../components/recruiter/AskAnythingBar.jsx';
+import { CopilotBar } from '../../../components/recruiter/CopilotBar';
 
 function AssessmentSelect({ assessments, selectedId, onSelect, loading }) {
   return (
@@ -385,7 +385,7 @@ export default function InviteScreen() {
   return (
     <div className="flex min-h-full flex-col bg-page">
       {/* Persistent global bar — same placement as dashboard, pipeline, reports and task library. */}
-      <AskAnythingBar />
+      <CopilotBar />
 
       <div className="min-h-0 flex-1 p-3 pt-0">
         <section className="min-h-[calc(100vh-76px)] rounded-[10px] border border-border-subtle bg-surface px-[39px] pb-[24px] pt-[42px]">

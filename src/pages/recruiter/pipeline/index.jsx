@@ -12,7 +12,7 @@ import {
 import { getPipeline, updatePipelineCandidate } from '../../../api/recruiter/pipeline.jsx';
 import { isUngradedReviewStatus, reviewStatusLabel } from '../../../api/recruiter/reports';
 import { AI_LEVEL_SHORT_LABELS, formatAiLevel } from '../../../constants/aiLevels';
-import { AskAnythingBar } from '../../../components/recruiter/AskAnythingBar';
+import { CopilotBar } from '../../../components/recruiter/CopilotBar';
 import { Button } from '../../../components/ui/button.jsx';
 import {
   Pagination,
@@ -475,7 +475,7 @@ export default function PipelineScreen() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-page font-sans antialiased">
-      <AskAnythingBar />
+      <CopilotBar />
 
       <div className="min-h-0 flex-1 px-3 pb-[18px] pt-[7px]">
         <section className="flex h-full min-h-0 flex-col rounded-[10px] border border-border-subtle bg-surface px-[38px] pb-[31px] pt-[43px]">

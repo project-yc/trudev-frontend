@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AskAnythingBar } from '../../../components/recruiter/AskAnythingBar';
+import { CopilotBar } from '../../../components/recruiter/CopilotBar';
 import DashboardHeader from './components/DashboardHeader';
 import ActiveAssessmentsPanel from './components/ActiveAssessmentsPanel';
 import CandidateMetricsPanel from './components/CandidateMetricsPanel';
@@ -58,7 +58,7 @@ function rememberGuide(isEmpty) {
 function DashboardSkeleton() {
   return (
     <div className="flex h-full flex-col overflow-hidden bg-page">
-      <AskAnythingBar className="flex-shrink-0 px-[18px]" />
+      <CopilotBar className="flex-shrink-0 px-[18px]" />
       <div className="flex-1 space-y-4 px-[18px] pt-4">
         <Skeleton className="h-[26px] w-[280px]" />
         <Skeleton className="h-[18px] w-[420px]" />
@@ -108,7 +108,7 @@ export default function RecruiterDashboard() {
   if (view === 'empty') {
     return (
       <div className="flex flex-col h-full bg-[#FBF9F4] overflow-hidden">
-        <AskAnythingBar className="px-[18px] flex-shrink-0" />
+        <CopilotBar className="px-[18px] flex-shrink-0" />
         <div className="flex-1 min-h-0 overflow-y-auto px-[18px] pb-4 pt-3 lg:pb-4 lg:pt-3">
           <EmptyDashboardState
             userName={userName}
@@ -127,7 +127,7 @@ export default function RecruiterDashboard() {
 
   return (
     <div className="flex flex-col min-h-full bg-[#FBF9F4]">
-      <AskAnythingBar className="px-[18px]" />
+      <CopilotBar className="px-[18px]" />
 
       {/* Columns stretch so all bottom edges align */}
       <div className="flex-1 px-[18px] pb-4 pt-4 lg:pb-5 lg:pt-5 flex gap-5 lg:gap-3 xl:gap-4 2xl:gap-6 items-stretch">
